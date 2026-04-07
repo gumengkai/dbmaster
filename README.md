@@ -38,6 +38,8 @@
 
 ## 架构概览
 
+![DBMaster 架构图](docs/architecture.png)
+
 ```
 MySQL Host                          DBMaster Server
 ┌────────────────────┐              ┌────────────────────────────────────┐

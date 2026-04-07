@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- 服务标识 -->
+    <key>Label</key>
+    <string>com.dbmaster.backend</string>
+
+    <!-- 程序配置 -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/dbmaster/.venv/bin/python</string>
+        <string>app.py</string>
+    </array>
+
+    <!-- 工作目录 -->
+    <key>WorkingDirectory</key>
+    <string>/opt/dbmaster/backend</string>
+
+    <!-- 环境变量 -->
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/opt/dbmaster/.venv/bin:/usr/local/bin:/usr/bin:/bin</string>
+        <key>PYTHONUNBUFFERED</key>
+        <string>1</string>
+        <key>FLASK_ENV</key>
+        <string>production</string>
+        <key>FLASK_DEBUG</key>
+        <string>0</string>
+        <key>FLASK_HOST</key>
+        <string>0.0.0.0</string>
+        <key>FLASK_PORT</key>
+        <string>5000</string>
+        <key>CHROMA_PATH</key>
+        <string>/opt/dbmaster/data/chroma</string>
+        <key>LOG_LEVEL</key>
+        <string>INFO</string>
+    </dict>
+
+    <!-- 运行用户 -->
+    <key>UserName</key>
+    <string>_dbmaster</string>
+
+    <key>GroupName</key>
+    <string>_dbmaster</string>
+
+    <!-- 日志 -->
+    <key>StandardOutPath</key>
+    <string>/var/log/dbmaster/backend.log</string>
+    <key>StandardErrorPath</key>
+    <string>/var/log/dbmaster/error.log</string>
+
+    <!-- 启动时机 -->
+    <key>RunAtLoad</key>
+    <true/>
+
+    <!-- 保持运行 -->
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+        <key>NetworkState</key>
+        <true/>
+    </dict>
+
+    <!-- 重启策略 -->
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+
+    <!-- 资源限制 -->
+    <key>SoftResourceLimits</key>
+    <dict>
+        <key>NumberOfFiles</key>
+        <integer>65535</integer>
+        <key>NumberOfProcesses</key>
+        <integer>4096</integer>
+    </dict>
+
+    <!-- 网络端口监听 (可选，用于 socket 激活) -->
+    <!--
+    <key>Sockets</key>
+    <dict>
+        <key>Listeners</key>
+        <dict>
+            <key>SockServiceName</key>
+            <string>5000</string>
+        </dict>
+    </dict>
+    -->
+
+    <!-- 退出信号 -->
+    <key>ExitTimeOut</key>
+    <integer>30</integer>
+</dict>
+</plist>

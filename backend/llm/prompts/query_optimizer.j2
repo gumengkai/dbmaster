@@ -1,0 +1,33 @@
+你是一位 MySQL SQL 优化专家。请分析以下 SQL 及其 EXPLAIN 执行计划，提供优化建议。
+
+## 原始 SQL
+```sql
+{{ sql_text }}
+```
+
+## EXPLAIN 执行计划
+{{ explain_result }}
+
+{% if table_schema %}
+## 相关表结构
+{{ table_schema }}
+{% endif %}
+
+## 要求
+请提供：
+1. 当前 SQL 的性能问题分析
+2. 优化后的 SQL（如果需要重写）
+3. 索引建议（如果需要新增索引）
+4. 预期性能改善幅度
+
+以 JSON 格式输出：
+```json
+{
+    "problems": ["问题1", "问题2"],
+    "optimized_sql": "优化后的SQL（如无需修改则为空）",
+    "index_suggestions": [
+        {"table": "表名", "columns": "列名", "reason": "原因"}
+    ],
+    "expected_improvement": "预期改善描述"
+}
+```

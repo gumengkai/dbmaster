@@ -1,0 +1,140 @@
+# Prometheus 告警规则
+# 定义 DBMaster 服务的监控告警
+
+groups:
+  # ==================== 应用服务告警 ====================
+  - name: dbmaster-application
+    interval: 30s
+    rules:
+      # 服务宕机告警
+      - alert: BackendDown
+        expr: up{job="dbmaster-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "DBMaster 后端服务宕机"
+          description: "DBMaster 后端服务 {{ $labels.instance }} 已宕机超过 1 分钟"
+          runbook_url: "https://github.com/DBMaster/runbooks/backend-down.md"
+
+      # 服务响应慢
+      - alert: BackendHighLatency
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job="dbmaster-backend"}[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "DBMaster 后端服务响应慢"
+          description: "P95 延迟 {{ $value }}s 超过阈值 2s"
+
+  # ==================== 主机资源告警 ====================
+  - name: host-resources
+    interval: 30s
+    rules:
+      # CPU 使用率过高
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU 使用率过高"
+          description: "{{ $labels.instance }} CPU 使用率 {{ $value }}% 超过 80%"
+
+      # CPU 使用率严重
+      - alert: CriticalCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 95
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "CPU 使用率严重过高"
+          description: "{{ $labels.instance }} CPU 使用率 {{ $value }}% 超过 95%"
+
+      # 内存使用率过高
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "内存使用率过高"
+          description: "{{ $labels.instance }} 内存使用率 {{ $value }}% 超过 85%"
+
+      # 磁盘空间不足
+      - alert: LowDiskSpace
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) * 100 < 15
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "磁盘空间不足"
+          description: "{{ $labels.instance }} {{ $labels.mountpoint }} 磁盘剩余空间 {{ $value }}%"
+
+      # 磁盘空间严重不足
+      - alert: CriticalLowDiskSpace
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) * 100 < 5
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "磁盘空间严重不足"
+          description: "{{ $labels.instance }} {{ $labels.mountpoint }} 磁盘剩余空间 {{ $value }}%"
+
+  # ==================== 容器告警 ====================
+  - name: containers
+    interval: 30s
+    rules:
+      # 容器重启
+      - alert: ContainerRestarted
+        expr: rate(container_last_seen{name!=""}[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "容器频繁重启"
+          description: "容器 {{ $labels.name }} 在 5 分钟内重启"
+
+      # 容器内存过高
+      - alert: ContainerHighMemory
+        expr: (container_memory_usage_bytes{name!=""} / container_spec_memory_limit_bytes{name!=""}) * 100 > 90
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "容器内存使用过高"
+          description: "容器 {{ $labels.name }} 内存使用率 {{ $value }}%"
+
+  # ==================== MySQL 告警 ====================
+  - name: mysql
+    interval: 30s
+    rules:
+      # MySQL 宕机
+      - alert: MySQLDown
+        expr: up{job="mysql"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "MySQL 服务宕机"
+          description: "MySQL 服务 {{ $labels.instance }} 已宕机超过 1 分钟"
+
+      # 连接数过多
+      - alert: MySQLHighConnections
+        expr: mysql_global_status_threads_connected / mysql_global_variables_max_connections * 100 > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "MySQL 连接数过多"
+          description: "MySQL 连接使用率 {{ $value }}% 超过 80%"
+
+      # 慢查询过多
+      - alert: MySQLSlowQueries
+        expr: rate(mysql_global_status_slow_queries[5m]) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "MySQL 慢查询过多"
+          description: "MySQL 每秒慢查询数 {{ $value }} 超过阈值"

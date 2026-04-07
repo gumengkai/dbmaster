@@ -1,0 +1,47 @@
+[Unit]
+Description=DBMaster Backend Service
+Documentation=https://github.com/DBMaster/DBMaster
+After=network.target mysql.service
+Wants=mysql.service
+
+[Service]
+Type=simple
+User=dbmaster
+Group=dbmaster
+WorkingDirectory=/opt/dbmaster/backend
+
+# 环境变量
+Environment="PATH=/opt/dbmaster/.venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONUNBUFFERED=1"
+Environment="FLASK_ENV=production"
+EnvironmentFile=-/etc/dbmaster/dbmaster.env
+
+# 启动命令
+ExecStart=/opt/dbmaster/.venv/bin/python app.py
+ExecReload=/bin/kill -s HUP $MAINPID
+ExecStop=/bin/kill -s TERM $MAINPID
+
+# 重启策略
+Restart=on-failure
+RestartSec=10
+StartLimitBurst=5
+StartLimitInterval=60s
+
+# 资源限制
+LimitNOFILE=65535
+LimitNPROC=4096
+
+# 安全加固
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/dburu/data /var/log/dbmaster
+
+# 日志
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=dbmaster-backend
+
+[Install]
+WantedBy=multi-user.target

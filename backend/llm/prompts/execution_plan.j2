@@ -1,0 +1,23 @@
+## 执行计划审批
+
+**实例**: {{ instance_id }}
+**告警**: {{ incident_title }}
+**诊断根因**: {{ root_cause }}
+
+### 修复步骤
+
+{% for step in steps %}
+**步骤 {{ loop.index }}: {{ step.description }}**
+- Skill: `{{ step.skill_name }}`
+- 风险等级: {{ step.risk_level }}
+- 需要审批: {{ "是" if step.requires_approval else "否" }}
+- 支持回滚: {{ "是" if step.supports_rollback else "否" }}
+{% if step.params %}
+- 参数: {{ step.params }}
+{% endif %}
+
+{% endfor %}
+
+### 整体风险评估
+- 综合风险: **{{ risk_level }}**
+- 建议: {{ "需要人工确认后执行" if risk_level in ("high", "critical") else "可自动执行" }}

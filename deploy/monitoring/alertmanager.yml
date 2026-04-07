@@ -1,0 +1,113 @@
+# Alertmanager 配置文件
+# 定义告警路由和通知渠道
+
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: 'smtp.example.com:587'
+  smtp_from: 'alertmanager@dbmaster.com'
+  smtp_auth_username: 'alertmanager@dbmaster.com'
+  smtp_auth_password: 'your-smtp-password'
+  slack_api_url: 'https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK'
+  wechat_api_url: 'https://qyapi.weixin.qq.com/cgi-bin/'
+  wechat_api_corp_id: 'YOUR_CORP_ID'
+  wechat_api_secret: 'YOUR_API_SECRET'
+
+# 模板文件
+templates:
+  - '/etc/alertmanager/templates/*.tmpl'
+
+# 告警路由
+route:
+  receiver: 'default-receiver'
+  group_by: ['alertname', 'severity', 'instance']
+  group_wait: 30s
+  group_interval: 5m
+  repeat_interval: 4h
+  routes:
+    # 紧急告警 - 立即通知
+    - match:
+        severity: critical
+      receiver: 'critical-alerts'
+      group_wait: 10s
+      repeat_interval: 1h
+      continue: true
+
+    # 警告告警 - 工作时间通知
+    - match:
+        severity: warning
+      receiver: 'warning-alerts'
+      group_wait: 1m
+      repeat_interval: 2h
+      continue: false
+
+    # Webhook 通知 (用于集成其他系统)
+    - match:
+        receiver_type: webhook
+      receiver: 'webhook-receiver'
+      continue: false
+
+# 通知接收器
+receivers:
+  # 默认接收器
+  - name: 'default-receiver'
+    email_configs:
+      - to: 'team@dbmaster.com'
+        send_resolved: true
+        html: '{{ template "email.default.html" . }}'
+
+  # 紧急告警接收器
+  - name: 'critical-alerts'
+    email_configs:
+      - to: 'oncall@dbmaster.com'
+        send_resolved: true
+        html: '{{ template "email.critical.html" . }}'
+    slack_configs:
+      - channel: '#dbmaster-alerts-critical'
+        send_resolved: true
+        title: '{{ template "slack.title" . }}'
+        text: '{{ template "slack.text" . }}'
+        actions:
+          - type: button
+            text: '查看 Runbook :arrow_heading_right:'
+            url: '{{ .CommonAnnotations.runbook_url }}'
+    webhook_configs:
+      - url: 'http://webhook-handler:8080/alerts'
+        send_resolved: true
+
+  # 警告告警接收器
+  - name: 'warning-alerts'
+    email_configs:
+      - to: 'team@dbmaster.com'
+        send_resolved: true
+    slack_configs:
+      - channel: '#dbmaster-alerts'
+        send_resolved: true
+
+  # Webhook 接收器
+  - name: 'webhook-receiver'
+    webhook_configs:
+      - url: 'http://webhook-handler:8080/alerts'
+        send_resolved: true
+        max_alerts: 10
+
+  # 钉钉通知 (通过 webhook)
+  - name: 'dingtalk'
+    webhook_configs:
+      - url: 'http://dingtalk-webhook:8060/dingtalk/webhook/send'
+        send_resolved: true
+
+# 抑制规则
+inhibit_rules:
+  # 当 critical 告警触发时，抑制相同的 warning 告警
+  - source_match:
+      severity: 'critical'
+    target_match:
+      severity: 'warning'
+    equal: ['alertname', 'instance']
+
+  # 当服务宕机时，抑制其他相关告警
+  - source_match:
+      alertname: 'BackendDown'
+    target_match_re:
+      alertname: '.*'
+    equal: ['instance']

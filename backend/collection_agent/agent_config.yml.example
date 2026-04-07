@@ -1,0 +1,18 @@
+# DBMaster 采集 Agent 配置示例（Exporter 模式）
+# 复制此文件为 agent_config.yml 并根据实际环境修改
+
+# HTTP 监听端口（DBMaster 将从此端口拉取指标）
+listen_port: 9877
+
+# 指标缓存刷新间隔（秒）
+collect_interval: 30
+
+# 本机 MySQL 连接信息
+mysql:
+  host: 127.0.0.1
+  port: 3306
+  user: root
+  password: "your-mysql-password"
+
+# 可选：慢日志路径（留空则不采集）
+slow_log_path: ""

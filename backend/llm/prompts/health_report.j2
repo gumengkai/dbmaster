@@ -1,0 +1,22 @@
+## 实例健康报告
+
+**实例**: {{ instance_name }} ({{ instance_id }})
+**报告周期**: {{ start_date }} ~ {{ end_date }}
+**当前健康评分**: {{ health_score }} / 100
+
+### 关键指标摘要
+| 指标 | 平均值 | 最大值 | 状态 |
+|------|--------|--------|------|
+{% for m in metrics_summary %}
+| {{ m.metric_type }} | {{ m.avg_value }} | {{ m.max_value }} | {{ m.status }} |
+{% endfor %}
+
+### 告警统计
+- 期间总告警: {{ total_incidents }}
+- 已解决: {{ resolved_incidents }}
+- 未解决: {{ open_incidents }}
+
+### 诊断建议
+{% for suggestion in suggestions %}
+{{ loop.index }}. {{ suggestion }}
+{% endfor %}

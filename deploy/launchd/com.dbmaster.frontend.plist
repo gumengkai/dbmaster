@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- 服务标识 -->
+    <key>Label</key>
+    <string>com.dbmaster.frontend</string>
+
+    <!-- 程序配置 (Nginx) -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/local/bin/nginx</string>
+        <string>-g</string>
+        <string>daemon off;</string>
+    </array>
+
+    <!-- 工作目录 -->
+    <key>WorkingDirectory</key>
+    <string>/opt/dbmaster/frontend/dist</string>
+
+    <!-- 运行用户 -->
+    <key>UserName</key>
+    <string>_www</string>
+
+    <!-- 日志 -->
+    <key>StandardOutPath</key>
+    <string>/var/log/dbmaster/nginx.log</string>
+    <key>StandardErrorPath</key>
+    <string>/var/log/dbmaster/nginx_error.log</string>
+
+    <!-- 启动时机 -->
+    <key>RunAtLoad</key>
+    <true/>
+
+    <!-- 保持运行 -->
+    <key>KeepAlive</key>
+    <dict>
+        <key>SuccessfulExit</key>
+        <false/>
+        <key>NetworkState</key>
+        <true/>
+    </dict>
+
+    <!-- 重启策略 -->
+    <key>ThrottleInterval</key>
+    <integer>10</integer>
+
+    <!-- 依赖后端服务 -->
+    <key>AssociatedBundleIdentifiers</key>
+    <array>
+        <string>com.dbmaster.backend</string>
+    </array>
+
+    <!-- 退出信号 -->
+    <key>ExitTimeOut</key>
+    <integer>30</integer>
+</dict>
+</plist>

@@ -1,0 +1,57 @@
+# DBMaster 配置文件示例
+# 复制此文件为 config.yml 并根据实际环境修改
+
+app:
+  debug: false
+  host: "0.0.0.0"
+  port: 5001
+  secret_key: "dbmaster-secret-key-change-in-production"
+
+database:
+  mysql:
+    host: "127.0.0.1"
+    port: 3306
+    user: "root"
+    password: "your-mysql-password"
+    db: "dbmaster"
+  chroma_path: "../data/chroma"
+
+llm:
+  default_provider: "openai"
+  providers:
+    openai:
+      api_key: "sk-your-openai-api-key"
+      base_url: "https://api.openai.com/v1"
+      model: "gpt-4"
+    zhipu:
+      api_key: "your-zhipu-api-key"
+      base_url: "https://open.bigmodel.cn/api/paas/v4"
+      model: "glm-4-flash"
+    qwen:
+      api_key: "sk-your-qwen-api-key"
+      base_url: "https://dashscope.aliyuncs.com/compatible-mode/v1"
+      rca_model: "qwen-max"
+      report_model: "qwen-plus"
+      embedding_model: "text-embedding-v3"
+    ollama:
+      base_url: "http://localhost:11434"
+      model: "qwen2.5-coder"
+
+perception:
+  # 异常检测阈值
+  thresholds:
+    slow_query_count: 10       # 慢查询数量阈值
+    cpu_usage_pct: 80          # CPU使用率阈值
+    memory_usage_pct: 85       # 内存使用率阈值
+    connection_usage_pct: 80   # 连接数使用率阈值
+    lock_wait_count: 5         # 锁等待数量阈值
+    replication_lag_seconds: 30 # 复制延迟阈值
+  check_interval_seconds: 60   # 异常检测间隔
+  metrics_retention_days: 30   # 指标保留天数
+
+execution:
+  approval_timeout_minutes: 10  # 审批超时时间
+  max_rollback_attempts: 3      # 最大回滚尝试次数
+
+evolution:
+  min_success_rate: 0.6         # Skill最低成功率，低于此值标记review_needed
